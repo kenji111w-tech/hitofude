@@ -293,7 +293,7 @@ def test_challenge_last(browser, base):
             pg.wait_for_selector("#scr-result:not([hidden])", timeout=6000)
             sc = pg.evaluate("NT.store.challenge().scores.hitofude")
             total = pg.inner_text("#ch-total")
-            check("さいごに ごうけい点（4本）", str(320 + 1100 + 18 + sc) in total, total)
+            check("さいごに ごうけい点（4本・③は1枚50点）", str(320 + 1100 + 18 * 50 + sc) in total, total)
             text = pg.inner_text("#share-text")
             check("絵文字の共有文（4本・ごうけい・ネタバレなし）", text.count("✅") == 4 and "ごうけい" in text and "⭐" in text and "🟩" in text, text)
             check("トップへ もどる リンク", pg.get_attribute("#ch-home", "href") == "../nou-tore/")
