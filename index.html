@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>④ 一筆書きパズル — あたまの たいそう</title>
+<meta name="description" content="すべての線を 1回ずつ なぞる 一筆書きの 頭の体操パズル">
+<meta name="theme-color" content="#2a2350">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="一筆書き">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/common.css">
+<link rel="stylesheet" href="css/game.css">
+<link rel="stylesheet" href="css/hitofude.css">
+</head>
+<body>
+<section class="screen wrap" id="scr-ready"></section>
+
+<section class="screen play" id="scr-play" hidden>
+  <div class="hud">
+    <button class="iconbtn" id="quit" aria-label="やめる">やめる</button>
+    <div class="mid"><span id="pz-title"></span><br><small>線 <b id="pz-count">0</b></small></div>
+    <div class="scorebox"><b id="ptime">0.0</b><span>びょう</span></div>
+  </div>
+  <div class="board-wrap"><div class="pzboard" id="board"></div></div>
+  <div class="pmsg" id="pmsg" aria-live="polite"></div>
+  <div class="tools">
+    <button class="btn" id="undo">1手 もどす<small>（<span id="undo-n">0</span>回）</small></button>
+    <button class="btn" id="reset">やりなおし</button>
+    <button class="btn" id="hint">ヒント<small>1回・−100点</small></button>
+  </div>
+</section>
+
+<section class="screen wrap" id="scr-result" hidden></section>
+
+<div id="modals"></div>
+
+<script>window.NT_HERE = { repo: 'hitofude', depth: 0 };</script>
+<script src="js/core.js"></script>
+<script src="js/games.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/shell.js"></script>
+<script src="js/hitofude.js"></script>
+</body>
+</html>
