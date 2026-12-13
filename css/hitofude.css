@@ -54,3 +54,23 @@
 .tut-pz { background: #1f1c3d; border-radius: 14px; padding: 6px; height: 230px; }
 .tut-pz .pz { height: 100%; }
 @media (max-height: 640px) { .tut-pz { height: 170px; } .tools .btn { min-height: 50px; } }
+
+/* --- KYUPPO UI（bright）に合わせた 一筆書き だけの調整（見た目のみ） --- */
+/* 遊ぶ画面は夜空の色のまま（パズルの絵）。上の「やめる」・下の道具ボタンは その上で読めるように */
+:root[data-kyu-theme] .play .hud .iconbtn { background: #2a2750; color: #fff; border: 2px solid #8c86c8; box-shadow: 0 3px 0 #0f0d24; }
+:root[data-kyu-theme] .tools .btn { font-size: 16px; white-space: nowrap; min-height: 58px; padding: 6px 2px; }
+:root[data-kyu-theme] .tools .btn small { font-size: 12px; }
+/* 「今日の一問」は 紺の帯のまま（黄色は「あそぶ」だけ） */
+:root[data-kyu-theme] .btn.dark { background: var(--navy); color: #fff; border-color: var(--navy); }
+:root[data-kyu-theme] .daily-btn small { color: #FFE08A; }
+:root[data-kyu-theme] .hero-pz { border-radius: var(--kyu-r); }
+@media (max-height: 700px) {
+  :root[data-kyu-theme] .hero-pz { padding: 4px; }
+  :root[data-kyu-theme] .hero-pz .pz { height: 72px; }
+  :root[data-kyu-theme] .daily-btn { min-height: 52px; }
+}
+@media (max-height: 700px) and (min-height: 601px) { :root[data-kyu-theme] .mode-btn { min-height: 64px; } }
+@media (max-height: 600px) {
+  :root[data-kyu-theme] .hero-pz { display: none; }
+  :root[data-kyu-theme] .tools .btn { min-height: 50px; }
+}
