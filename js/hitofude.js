@@ -144,6 +144,8 @@
   var G = NT.shell({
     id: GAME, no: '④', title: '一筆書きパズル', unit: '点',
     catch: 'すべての線を 1回ずつ、指で なぞろう',
+    kyuTut: '同じ線は 1回だけ。ひとふでで なぞろう',
+    kyuResult: 'おつかれさま！ きれいに なぞれたね',
     hero: '<div class="hero-pz">' + boardSVG(demo, 'demo') + '</div>',
     modes: [
       { id: 'normal', label: 'あそぶ', sub: 'かんたん → ふつう' },
