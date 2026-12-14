@@ -417,6 +417,8 @@
       extraHTML: '<div class="panel res-pz"><h3>クリアした 形</h3>' + boardSVG(my.pz, 'cleared small') + '</div>',
       stats: [[sec.toFixed(1) + '<small>秒</small>', 'タイム', 'res-sec'], [my.undos + '<small>回</small>', 'もどした 回数', 'res-undo'], [my.hint ? 'つかった' : 'なし', 'ヒント', 'res-hint']],
       shareLines: [starText(my.stars) + ' ' + sec.toFixed(1) + '秒・もどす ' + my.undos + '回'].concat(streakNow !== null ? ['📅 れんぞく ' + streakNow + '日'] : []),
+      cardLines: ['タイム ' + sec.toFixed(1) + '秒', 'もどした 回数 ' + my.undos + '回・ヒント ' + (my.hint ? 'つかった' : 'なし'), '線 ' + my.pz.edges.length + '本'].concat(streakNow !== null ? ['今日の一問 れんぞく ' + streakNow + '日'] : []),
+      cardStars: my.stars, cardStarMax: 3, cardArt: cardArt(my.pz), lineMax: 370,
       chDetail: { stars: my.stars },
       againOpts: { daily: my.daily }
     });
@@ -424,6 +426,20 @@
     var rs = document.querySelector('.res-pz svg');
     if (rs) [].forEach.call(rs.querySelectorAll('.edge'), function (l) { l.classList.add('used', 'glowall'); });
     if (my.daily) paintDaily();
+  }
+  /* 結果の画像に クリアした形（右上・ぜんぶ光った線） */
+  function cardArt(pz) {
+    return function (g, W) {
+      var box = 240, x0 = W - box - 40, y0 = 420, n = Math.max(pz.cols, pz.rows) - 1 || 1, u = (box - 40) / n;
+      var ox = x0 + 20 + (box - 40 - (pz.cols - 1) * u) / 2, oy = y0 + 20 + (box - 40 - (pz.rows - 1) * u) / 2;
+      function P(p) { return [ox + p[0] * u, oy + p[1] * u]; }
+      g.fillStyle = '#1B2340'; g.beginPath(); if (g.roundRect) g.roundRect(x0, y0, box, box, 24); else g.rect(x0, y0, box, box); g.fill();
+      g.lineCap = 'round'; g.strokeStyle = '#FFD84A'; g.lineWidth = 10; g.beginPath();
+      pz.edges.forEach(function (e) { var a = P(pz.nodes[e[0]]), b = P(pz.nodes[e[1]]); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); });
+      g.stroke();
+      g.fillStyle = '#FFFFFF';
+      pz.nodes.forEach(function (q) { var a = P(q); g.beginPath(); g.arc(a[0], a[1], 9, 0, Math.PI * 2); g.fill(); });
+    };
   }
   function starText(n) { return new Array(n + 1).join('⭐') + new Array(4 - n).join('☆'); }
 
@@ -463,6 +479,7 @@
 
   // テスト・確認用（遊びには影響しない）
   window.__hitofude = {
+    G: G,
     generate: function (seed, size) { var s = SIZES[size]; return generate(NT.rng(seed), { cols: s.cols, rows: s.rows, n: s.n, e: s.e }); },
     generateSpec: function (seed, mode, L) { return generate(NT.rng(seed), specFor(mode, L)); },
     daily: function (date) { return generate(NT.rng(dailySeed(date)), dailySpec()); },
