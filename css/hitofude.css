@@ -74,3 +74,17 @@
   :root[data-kyu-theme] .hero-pz { display: none; }
   :root[data-kyu-theme] .tools .btn { min-height: 50px; }
 }
+
+/* --- 手ざわり：結果の「もう一度 見る」（なぞった じゅんに 線を 引きなおす。見た目だけ） --- */
+.res-pz-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.res-pz-head h3 { margin: 0; }
+.replay-btn { font: inherit; font-weight: 800; font-size: 15px; color: #fff; background: #2a2750; border: 2px solid #8c86c8; border-radius: 999px;
+  padding: 6px 14px; min-height: 40px; box-shadow: 0 3px 0 #0f0d24; cursor: pointer; white-space: nowrap; touch-action: manipulation; }
+.replay-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #0f0d24; }
+.replay-btn.playing { background: #4a4580; border-color: #c9c5ee; }
+.pz.replaying .edge { stroke: #4a4675; filter: none; }
+.pz.replaying .lit.draw { stroke-dasharray: var(--len) var(--len); stroke-dashoffset: var(--len); animation: rpdraw var(--dur, .3s) linear forwards; }
+@keyframes rpdraw { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .pz.replaying .lit.draw { animation: none; stroke-dasharray: none; stroke-dashoffset: 0; }
+}

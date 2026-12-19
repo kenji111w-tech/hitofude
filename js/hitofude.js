@@ -414,7 +414,9 @@
     G.finish({
       mode: my.mode, recordMode: my.mode, rec: rec, notes: notes, modeTag: tag,
       badgeHTML: '<div class="res-stars" id="res-stars">' + starHTML(my.stars) + '</div>',
-      extraHTML: '<div class="panel res-pz"><h3>クリアした 形</h3>' + boardSVG(my.pz, 'cleared small') + '</div>',
+      extraHTML: '<div class="panel res-pz"><div class="res-pz-head"><h3>クリアした 形</h3>' +
+        '<button type="button" class="replay-btn" id="replay" aria-label="なぞった じゅんに もう一度 見る">▶ もう一度 見る</button></div>' +
+        boardSVG(my.pz, 'cleared small') + '</div>',
       stats: [[sec.toFixed(1) + '<small>秒</small>', 'タイム', 'res-sec'], [my.undos + '<small>回</small>', 'もどした 回数', 'res-undo'], [my.hint ? 'つかった' : 'なし', 'ヒント', 'res-hint']],
       shareLines: [starText(my.stars) + ' ' + sec.toFixed(1) + '秒・もどす ' + my.undos + '回'].concat(streakNow !== null ? ['📅 れんぞく ' + streakNow + '日'] : []),
       cardLines: ['タイム ' + sec.toFixed(1) + '秒', 'もどした 回数 ' + my.undos + '回・ヒント ' + (my.hint ? 'つかった' : 'なし'), '線 ' + my.pz.edges.length + '本'].concat(streakNow !== null ? ['今日の一問 れんぞく ' + streakNow + '日'] : []),
@@ -426,6 +428,66 @@
     var rs = document.querySelector('.res-pz svg');
     if (rs) [].forEach.call(rs.querySelectorAll('.edge'), function (l) { l.classList.add('used', 'glowall'); });
     if (my.daily) paintDaily();
+    // なぞった じゅん（いまの問題だけ・メモリーの中だけ。保存はしない）
+    R = { pz: my.pz, route: my.path.map(function (p) { return p.n; }), timers: [], playing: false };
+    var rb = $('#replay');
+    if (rb) rb.addEventListener('click', replay);
+  }
+
+  /* ---------- もう一度 見る：自分が なぞった じゅんに 線を 引きなおす（見た目と音だけ） ---------- */
+  var R = null;
+  function reduced() { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
+  function replayStep(n) { return Math.max(160, Math.min(420, Math.round(3600 / Math.max(1, n)))); } // 全部で 4秒くらいまで
+  function replayStop() {
+    if (!R) return;
+    R.timers.forEach(clearTimeout); R.timers = []; R.playing = false;
+    var b = $('#replay'); if (b) b.classList.remove('playing');
+  }
+  function replay() {
+    var s = document.querySelector('.res-pz svg');
+    if (!R || !s) return;
+    replayStop();
+    var pz = R.pz, route = R.route, still = reduced(), step = replayStep(route.length - 1);
+    var my = R;
+    R.playing = true;
+    $('#replay').classList.add('playing');
+    s.classList.remove('cleared');
+    s.classList.add('replaying');
+    if (still) s.classList.add('still');
+    [].forEach.call(s.querySelectorAll('.edge'), function (l) { l.classList.remove('used', 'glowall'); });
+    s.querySelector('.drawn').innerHTML = '';
+    function mark(k) {
+      [].forEach.call(s.querySelectorAll('.node'), function (g) {
+        var i = +g.getAttribute('data-n');
+        g.classList.toggle('cur', i === route[k]);
+        g.classList.toggle('start', i === route[0]);
+      });
+    }
+    function alive() { return R === my && my.playing && document.body.contains(s) && !$('#scr-result').hidden; }
+    mark(0);
+    NT.sound.play('tap');
+    route.forEach(function (n, k) {
+      if (!k) return;
+      my.timers.push(setTimeout(function () {
+        if (!alive()) { replayStop(); return; }
+        var a = px(pz.nodes[route[k - 1]]), b = px(pz.nodes[n]), len = Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]));
+        var ns = 'http://www.w3.org/2000/svg', l = document.createElementNS(ns, 'line');
+        l.setAttribute('class', 'lit' + (still ? '' : ' draw'));
+        l.setAttribute('x1', a[0]); l.setAttribute('y1', a[1]); l.setAttribute('x2', b[0]); l.setAttribute('y2', b[1]);
+        l.setAttribute('style', '--h:' + Math.round(200 - 160 * (k / (route.length - 1))) + ';--len:' + len + ';--dur:' + Math.round(step * 0.85) + 'ms');
+        s.querySelector('.drawn').appendChild(l);
+        mark(k);
+        NT.sound.play('clack', k);
+      }, k * step));
+    });
+    my.timers.push(setTimeout(function () {
+      if (!alive()) { replayStop(); return; }
+      s.classList.remove('replaying', 'still');
+      s.classList.add('cleared');
+      [].forEach.call(s.querySelectorAll('.node'), function (g) { g.classList.remove('cur', 'start'); });
+      NT.sound.play('sparkle');
+      replayStop();
+    }, route.length * step + 120));
   }
   /* 結果の画像に クリアした形（右上・ぜんぶ光った線） */
   function cardArt(pz) {
@@ -487,6 +549,8 @@
     sizes: SIZES,
     starsFor: starsFor, scoreFor: scoreFor,
     puzzle: function () { return S ? { nodes: S.pz.nodes, edges: S.pz.edges, path: S.pz.path, cols: S.pz.cols, rows: S.pz.rows, size: S.size, mode: S.mode } : null; },
+    replayPz: function () { return R ? { nodes: R.pz.nodes, edges: R.pz.edges } : null; },
+    replayInfo: function () { return R ? { route: R.route.slice(), playing: R.playing, step: replayStep(R.route.length - 1) } : null; },
     progress: function () { return S ? { path: S.path.map(function (p) { return p.n; }), used: Object.keys(S.usedE).length, undos: S.undos, done: S.done } : null; },
     nodeXY: function (i) {
       var s = svg(), q = px(S.pz.nodes[i]), p = s.createSVGPoint(); p.x = q[0]; p.y = q[1];
